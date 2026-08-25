@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepPattern 叙事方案 · 打孔卡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+
+<style>
+:root{
+  --card-stock:#EFE8D4;      /* 卡纸 */
+  --card-edge:#DDD3B8;
+  --bg:#F6F3EA;
+  --panel:#FFFDF7;
+  --ink:#232A31;
+  --ink-2:#5C6670;
+  --ink-3:#8A939C;
+  --hole:#2A3138;            /* 打穿的孔 */
+  --unpunched:rgba(35,42,49,.13);
+  --blue:#1B5FA8;            /* IBM 蓝 · 强调 */
+  --notch:#2F6B52;           /* 校验凹槽 · 通过 */
+  --flag:#C5432E;            /* 错误缺口 · 分歧 */
+  --line:rgba(35,42,49,.14);
+  --line-soft:rgba(35,42,49,.07);
+  --sans:"IBM Plex Sans","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --card-stock:#33383C; --card-edge:#454B50;
+    --bg:#1A1E21; --panel:#22272B;
+    --ink:#E6E8E5; --ink-2:#9DA5AB; --ink-3:#727A81;
+    --hole:#0E1113; --unpunched:rgba(230,232,229,.14);
+    --blue:#79A8DE; --notch:#63BC98; --flag:#E8785F;
+    --line:rgba(230,232,229,.16); --line-soft:rgba(230,232,229,.08);
+  }
+}
+:root[data-theme="dark"]{
+  --card-stock:#33383C; --card-edge:#454B50;
+  --bg:#1A1E21; --panel:#22272B;
+  --ink:#E6E8E5; --ink-2:#9DA5AB; --ink-3:#727A81;
+  --hole:#0E1113; --unpunched:rgba(230,232,229,.14);
+  --blue:#79A8DE; --notch:#63BC98; --flag:#E8785F;
+  --line:rgba(230,232,229,.16); --line-soft:rgba(230,232,229,.08);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:var(--sans); font-size:16px; line-height:1.78;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(26px,5vw,54px) clamp(18px,4vw,32px) 96px}
+
+/* ---------- 页眉 ---------- */
+.eyebrow{
+  font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--ink-3);
+}
+h1{
+  font-size:clamp(28px,5vw,42px);font-weight:700;line-height:1.12;
+  letter-spacing:-.015em;text-wrap:balance;margin:10px 0 14px;
+}
+.standfirst{font-size:17px;color:var(--ink-2);max-width:62ch}
+.standfirst b{color:var(--ink);font-weight:600}
+
+/* ---------- 打孔卡 ---------- */
+figure.cardfig{margin:30px 0 8px}
+.punchcard{width:100%;height:auto;display:block;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.10)) drop-shadow(0 6px 16px rgba(0,0,0,.07))}
+figcaption{
+  font-family:var(--mono);font-size:11px;letter-spacing:.05em;color:var(--ink-3);
+  margin-top:12px;line-height:1.7;
+}
+
+/* ---------- 章节 ---------- */
+h2{
+  font-size:12.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink-2);margin:52px 0 16px;display:flex;align-items:center;gap:14px;
+}
+h2::before{
+  content:attr(data-col);font-family:var(--mono);font-size:10.5px;font-weight:500;
+  color:var(--bg);background:var(--ink-2);padding:2px 7px;border-radius:1px;letter-spacing:.1em;
+}
+h2::after{content:"";flex:1;height:1px;background:var(--line-soft)}
+
+p{max-width:64ch}
+p + p{margin-top:14px}
+.lede{font-size:18.5px;font-weight:500;line-height:1.62;max-width:60ch}
+
+/* 历史引文块 */
+blockquote{
+  background:var(--panel);border:1px solid var(--line-soft);border-left:2px solid var(--blue);
+  padding:18px 22px;margin:20px 0;font-size:15.5px;line-height:1.8;
+}
+blockquote p{max-width:none}
+blockquote .attrib{
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink-3);
+  margin-top:12px;padding-top:10px;border-top:1px solid var(--line-soft);
+}
+
+/* ---------- 映射表 ---------- */
+.tablewrap{overflow-x:auto;margin:20px 0;border:1px solid var(--line-soft);background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.6;min-width:600px}
+th,td{text-align:left;vertical-align:top;padding:12px 16px;border-bottom:1px solid var(--line-soft)}
+thead th{
+  font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--ink-3);border-bottom:1px solid var(--line);
+  white-space:nowrap;
+}
+tbody tr:last-child td{border-bottom:0}
+td.machine{white-space:nowrap}
+td.machine b{display:block;font-weight:600}
+td.machine span{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--ink-3)}
+td.maps{color:var(--ink-2)}
+td.maps b{color:var(--ink);font-weight:600}
+
+/* ---------- 五拍 ---------- */
+ol.beats{list-style:none;counter-reset:b;margin:18px 0 0}
+ol.beats li{
+  counter-increment:b;position:relative;padding:0 0 22px 46px;
+  border-left:1px solid var(--line-soft);margin-left:11px;
+}
+ol.beats li:last-child{border-left-color:transparent;padding-bottom:0}
+ol.beats li::before{
+  content:counter(b);position:absolute;left:-11px;top:0;
+  width:22px;height:22px;border-radius:50%;
+  background:var(--bg);border:1px solid var(--line);
+  font-family:var(--mono);font-size:11px;color:var(--ink-2);
+  display:flex;align-items:center;justify-content:center;
+}
+ol.beats .stage{
+  display:block;font-family:var(--mono);font-size:10.5px;font-weight:500;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:3px;
+}
+ol.beats .say{display:block;font-size:17px;font-weight:600;line-height:1.5;text-wrap:balance}
+ol.beats .gloss{display:block;font-size:14.5px;color:var(--ink-2);margin-top:6px;max-width:58ch}
+
+/* ---------- 文案候选 ---------- */
+ol.cands{list-style:none;counter-reset:c;margin:0}
+ol.cands li{
+  counter-increment:c;position:relative;padding:16px 0 16px 38px;
+  border-bottom:1px solid var(--line-soft);
+}
+ol.cands li:last-child{border-bottom:0;padding-bottom:0}
+ol.cands li::before{
+  content:counter(c);position:absolute;left:0;top:1.15em;
+  font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  border:1px solid var(--line);width:20px;height:20px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+}
+ol.cands li:first-child::before{top:.5em}
+.zh{display:block;font-size:19px;font-weight:600;line-height:1.45;white-space:pre-line;text-wrap:balance}
+.en{display:block;font-family:var(--sans);font-size:14px;color:var(--ink-2);
+  margin-top:5px;white-space:pre-line;line-height:1.45}
+.why{display:block;font-size:12.5px;color:var(--ink-3);margin-top:8px;max-width:56ch}
+
+/* ---------- 风险 ---------- */
+ul.risks{list-style:none}
+ul.risks li{
+  padding:14px 0 14px 30px;border-bottom:1px solid var(--line-soft);position:relative;
+  font-size:15px;max-width:66ch;
+}
+ul.risks li:last-child{border-bottom:0}
+ul.risks li::before{
+  content:"";position:absolute;left:0;top:21px;
+  width:11px;height:4px;background:var(--flag);
+}
+ul.risks b{font-weight:600}
+ul.risks .fix{color:var(--notch);font-weight:500}
+
+/* ---------- 视觉语言 ---------- */
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+.sw{flex:1 1 128px;border:1px solid var(--line-soft);background:var(--panel)}
+.sw .chip{height:46px}
+.sw .meta{padding:8px 10px;font-family:var(--mono);font-size:10px;line-height:1.6;color:var(--ink-3)}
+.sw .meta b{display:block;font-size:11px;color:var(--ink);font-weight:500;letter-spacing:.02em}
+
+footer{
+  margin-top:56px;padding-top:20px;border-top:1px solid var(--line-soft);
+  font-family:var(--mono);font-size:11px;color:var(--ink-3);line-height:1.95;
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">DeepPattern 官网 · 叙事方案 · 修订 03</div>
+  <h1>一张卡，要两个人打</h1>
+  <p class="standfirst">
+    把提花机换成 IBM 打孔卡系统。不是换个装饰，是换掉整个论证的落点——
+    从<b>「照着卡把花织出来」</b>换成<b>「怎么让这叠卡可信到能送进下一道工序」</b>。
+  </p>
+</header>
+
+<figure class="cardfig">
+  <svg class="punchcard" id="pc" viewBox="0 0 452 248" role="img"
+       aria-label="一张 IBM 打孔卡，前十一列按 029 编码打出 DEEPPATTERN，卡片右端有一个校验凹槽"></svg>
+  <figcaption>
+    IBM 5081 卡 · 12 行 × 80 列 · 029 编码。前 11 列打的是 DEEPPATTERN。<br>
+    左上角的斜切口用来对齐：一叠卡里有一张放反了，斜角会突出来，一眼看见。
+  </figcaption>
+</figure>
+
+<h2 data-col="01">为什么换</h2>
+
+<p class="lede">
+  提花机和打孔卡机是同一条线上的两站——Jacquard 的提花卡直接启发了 Hollerith 的打孔卡。
+  换隐喻不是推倒重来，是沿着这条线往前走了一站。
+</p>
+
+<p>
+  提花机讲的是<b>执行</b>：卡上打好孔，机器照着织，花样一次成型。它很美，但它整个隐喻里没有位置安放两件事——
+  「一组互不相通的评审各自独立作答」，和「你说这个我认、那个不认」。而这两件恰好是产品的核心。
+</p>
+
+<p>
+  IBM 打孔卡这套设备不一样。它整套存在的理由就是一句话：<b>怎么让一叠卡可信到能送进下一道工序。</b>
+  它不解决「怎么算得快」，它解决「凭什么信这批数据」。这跟 DeepPattern 是同一个问题。
+</p>
+
+<blockquote>
+  <p>
+    第一个人把数据打成孔。第二个人坐到另一台机器前，<b>不看第一张卡</b>，把同样的内容重打一遍。
+    机器比对两次击键——一致，就在卡片右端打一个<b>凹槽</b>；不一致，就在<b>那一列的上方</b>打一个缺口，然后停下来。
+  </p>
+  <p>没有凹槽的卡，进不了下一道工序。</p>
+  <div class="attrib">IBM 056 Card Verifier，1949 年投产 · 这台机器不判断谁对，它只标出你们不一样的地方</div>
+</blockquote>
+
+<p>
+  这就是 DE。不共享来源的两方独立作答，机器只负责标出<b>哪一列</b>不一致，从不自己改数据——
+  改不改、认不认，永远是按下按钮的人的事。
+</p>
+
+<h2 data-col="02">映射</h2>
+
+<div class="tablewrap">
+<table>
+  <thead>
+    <tr><th>机器</th><th>它在车间里干什么</th><th>对应</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="machine"><b>接线板</b><span>PLUGBOARD</span></td>
+      <td>用跳线把规则物理接死：这一列走到哪、哪一步不做完就到不了下一步。想跳过，得先拔线——而拔线是看得见的动作。</td>
+      <td class="maps"><b>AQG</b> 机器强制的纪律。不靠你记得，靠闸口拦住。</td>
+    </tr>
+    <tr>
+      <td class="machine"><b>校验机</b><span>056 VERIFIER</span></td>
+      <td>第二个操作员不看原卡、重打一遍，机器比对。一致打凹槽，分歧打缺口并停机。它从不自己改数据。</td>
+      <td class="maps"><b>DE</b> 互不相通的评审各自独立作答，标出一致与分歧的确切位置。</td>
+    </tr>
+    <tr>
+      <td class="machine"><b>凹槽</b><span>VERIFY NOTCH</span></td>
+      <td>卡片右端一个物理豁口。有没有过校验，肉眼可见，隔着一叠卡都摸得出来。</td>
+      <td class="maps"><b>证据化交付。</b>可信不是宣称，是卡上有个槽。</td>
+    </tr>
+    <tr>
+      <td class="machine"><b>缺口</b><span>ERROR NOTCH</span></td>
+      <td>打在出分歧的那一列正上方——精确到列，不是给整张卡一个评分。</td>
+      <td class="maps">分歧<b>带位置</b>。它告诉你去看哪儿，不告诉你答案。</td>
+    </tr>
+    <tr>
+      <td class="machine"><b>斜切角</b><span>CORNER CUT</span></td>
+      <td>整叠卡的同一个角被切掉。有一张放反，斜角就突出来。防错靠形状，不靠留神。</td>
+      <td class="maps">跨会话的长任务<b>不会中途走丢</b>。</td>
+    </tr>
+    <tr>
+      <td class="machine"><b>制表机</b><span>407 TABULATOR</span></td>
+      <td>把认下的那叠卡送进去，它跑起来，产出实物。</td>
+      <td class="maps"><b>EAF</b> 你认下的方案，它造出来。</td>
+    </tr>
+    <tr>
+      <td class="machine"><b>整个车间</b><span>UNIT RECORD</span></td>
+      <td>没有哪一台机器叫「这套系统」。可信是这些机器<b>一起</b>守出来的。</td>
+      <td class="maps"><b>DeepPattern</b> 不是一个工具，是一套让产出敢用的做法。</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  注意接线板和校验机的关系：<b>「这批卡必须过校验机」这条规则，本身就是接线板上的一根线。</b>
+  它们不是先后两道工序，是嵌套——这正好接住了那条最容易讲错的口径：AQG 立起闸口，DE 坐在闸口上。
+</p>
+
+<h2 data-col="03">五拍</h2>
+
+<ol class="beats">
+  <li>
+    <span class="stage">空白卡</span>
+    <span class="say">机器力气很大，但卡上还没有孔。</span>
+    <span class="gloss">开场不讲产品。一张空白卡躺在那里——它什么都能变成，也就意味着它现在什么都不是。</span>
+  </li>
+  <li>
+    <span class="stage">打孔 · KEYPUNCH</span>
+    <span class="say">你把要什么，打进卡里。</span>
+    <span class="gloss">方向在这一步就定了。后面所有环节都不再改方向——这是红线里那句「人的角色是认或不认，不是定方向」的落点。</span>
+  </li>
+  <li>
+    <span class="stage">接线板 · AQG</span>
+    <span class="say">板子上的线决定了下一步能不能走。</span>
+    <span class="gloss">跳线接死了顺序：预检、构建、审计、留痕，漏一道就走不通。想绕过去，得当着所有人的面拔一根线。</span>
+  </li>
+  <li>
+    <span class="stage">校验机 · DE</span>
+    <span class="say">第二个人，不看你的卡，重打一遍。</span>
+    <span class="gloss">机器比对，一致的地方打凹槽，不一致的地方在那一列上方打缺口，然后停下来等你。它不替你决定，它让你知道哪里还没定。你说：这个我认，那个不认。</span>
+  </li>
+  <li>
+    <span class="stage">制表机 · EAF</span>
+    <span class="say">你认下的那叠卡，送进机器，跑出来。</span>
+    <span class="gloss">完成度七到八成，剩下的你打磨。</span>
+  </li>
+</ol>
+
+<h2 data-col="04">首屏候选</h2>
+
+<ol class="cands">
+  <li>
+    <b class="zh">一张卡，
+两个人打。</b>
+    <i class="en">One Card. Two Hands.</i>
+    <span class="why">最短、最具体，且是真实历史。不解释就已经把「独立复核」讲完了。适合配一段打孔动画做首屏。</span>
+  </li>
+  <li>
+    <b class="zh">可信不是宣称，
+是卡上有个槽。</b>
+    <i class="en">Trust Isn't Claimed.
+It's Notched.</i>
+    <span class="why">把「证据化交付」变成一个摸得到的物件。攻击性最强的一句——它暗示别人的可信都只是宣称。</span>
+  </li>
+  <li>
+    <b class="zh">它不改你的数据，
+它只告诉你第几列不一样。</b>
+    <i class="en">It Won't Fix Your Card.
+It Tells You Which Column.</i>
+    <span class="why">最准确地划清 DE 的边界，直接堵死「测准 / 降噪」的误读。稍长，更适合 DE 分区而非首屏。</span>
+  </li>
+  <li>
+    <b class="zh">没有凹槽的卡，
+进不了下一道。</b>
+    <i class="en">No Notch, No Next Step.</i>
+    <span class="why">讲 AQG 的强制性最狠的一句，句式本身就是一道闸。</span>
+  </li>
+</ol>
+
+<h2 data-col="05">这个隐喻会在哪里翻车</h2>
+
+<ul class="risks">
+  <li>
+    <b>校验机有标准答案，DE 没有。</b>
+    录入员重打一遍，是能比出谁打错的；而 DE 面对的判断本来就没有正确答案，分歧本身携带信息。
+    如果文案往「比对 / 纠错 / 对答案」上走，就正好撞上红线里那条「别说测准、校准、取一致值」。
+    <span class="fix">→ 落点始终放在「机器只标出位置、然后停下来等人」，绝不写「机器找出了错误」。</span>
+  </li>
+  <li>
+    <b>两个人 ≠ 一组评审。</b>
+    校验机是 1 对 1，DE 是一组不共享训练分布的评审。视觉上如果只画两台机器，会弱化「多方」。
+    <span class="fix">→ 画成一排校验机同时开工，卡片分发下去、缺口汇总回来。</span>
+  </li>
+  <li>
+    <b>打孔卡自带「过时、僵化」的联想。</b>
+    用不好会读成「这产品很老派」。
+    <span class="fix">→ 主动把它转成褒义：正因为规则被物理接死，才绕不过去。视觉上走精密仪器质感，不走怀旧做旧。</span>
+  </li>
+  <li>
+    <b>别把 EAF 画成「机器自动干完」。</b>
+    制表机吐报表的画面太顺滑，会盖掉「完成度七到八成，剩下你打磨」这个如实口径。
+    <span class="fix">→ 产出物上保留人工批注的痕迹。</span>
+  </li>
+</ul>
+
+<h2 data-col="06">视觉语言</h2>
+
+<div class="swatches">
+  <div class="sw"><div class="chip" style="background:#EFE8D4"></div>
+    <div class="meta"><b>卡纸</b>#EFE8D4<br>底色，微微发黄</div></div>
+  <div class="sw"><div class="chip" style="background:#2A3138"></div>
+    <div class="meta"><b>孔</b>#2A3138<br>打穿的地方</div></div>
+  <div class="sw"><div class="chip" style="background:#1B5FA8"></div>
+    <div class="meta"><b>IBM 蓝</b>#1B5FA8<br>机器与结构</div></div>
+  <div class="sw"><div class="chip" style="background:#2F6B52"></div>
+    <div class="meta"><b>凹槽绿</b>#2F6B52<br>校验通过</div></div>
+  <div class="sw"><div class="chip" style="background:#C5432E"></div>
+    <div class="meta"><b>缺口红</b>#C5432E<br>分歧位置</div></div>
+</div>
+
+<p>
+  字体用 <b>IBM Plex</b>——不是因为好看，是因为它就是 IBM 自己的字体，用在这个叙事里有内在理由。
+  中文配 Noto Sans SC。<b>不用衬线体</b>：这是车间和仪表，不是古籍。
+</p>
+
+<p>
+  核心动效只有一个，全站复用：<b>打孔</b>。孔洞逐个落下的节奏就是页面的节奏——
+  首屏打出品牌名，每一幕打出该幕的关键词，最后在卡片右端打出那个凹槽收尾。
+  这套东西零 3D、零 WebGL，纯 SVG 加 CSS 就能做出来，工期上比草案 1 的复刻路线可控得多。
+</p>
+
+<footer>
+  产品口径依据《DeepPattern 大白话稿》（2026-08-25）· EAF = Engineering Agent Foundry<br>
+  历史细节：IBM 056 Verifier 1949 年投产；斜切角与校验凹槽均为 unit record 时代实际工艺<br>
+  待定：五拍与首屏候选需与周总对一次，确认后再进入页面实现
+</footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var svg=document.getElementById("pc");
+  if(!svg) return;
+  var NS="http://www.w3.org/2000/svg";
+
+  /* IBM 029 编码：字母 = 一个区位孔(12/11/0) + 一个数字孔(1-9) */
+  var ZONE={A:12,B:12,C:12,D:12,E:12,F:12,G:12,H:12,I:12,
+            J:11,K:11,L:11,M:11,N:11,O:11,P:11,Q:11,R:11,
+            S:0,T:0,U:0,V:0,W:0,X:0,Y:0,Z:0};
+  var DIGIT={A:1,B:2,C:3,D:4,E:5,F:6,G:7,H:8,I:9,
+             J:1,K:2,L:3,M:4,N:5,O:6,P:7,Q:8,R:9,
+             S:2,T:3,U:4,V:5,W:6,X:7,Y:8,Z:9};
+  var ROWS=[12,11,0,1,2,3,4,5,6,7,8,9];
+
+  var TEXT="DEEPPATTERN", COLS=32;
+  var X0=16, Y0=52, CW=13, RH=15.4, HW=6.4, HH=10.4, CUT=13;
+
+  function el(n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);return e;}
+
+  /* 卡片本体，左上角斜切 */
+  var W=452,H=248;
+  svg.appendChild(el("path",{
+    d:"M"+CUT+",2 L"+(W-2)+",2 L"+(W-2)+","+(H-2)+" L2,"+(H-2)+" L2,"+CUT+" Z",
+    fill:"var(--card-stock)",stroke:"var(--card-edge)","stroke-width":"1"}));
+
+  /* 顶部印刷字符行 */
+  for(var i=0;i<TEXT.length;i++){
+    var t=el("text",{x:X0+i*CW+HW/2,y:38,"text-anchor":"middle",
+      "font-family":"IBM Plex Mono, monospace","font-size":"11","font-weight":"500",
+      fill:"var(--ink)"});
+    t.textContent=TEXT[i];
+    svg.appendChild(t);
+  }
+
+  /* 孔位网格：打孔处为实心，未打孔处为淡描边 */
+  for(var c=0;c<COLS;c++){
+    var ch=c<TEXT.length?TEXT[c]:null;
+    var punched=ch?[ZONE[ch],DIGIT[ch]]:[];
+    for(var r=0;r<ROWS.length;r++){
+      var on=punched.indexOf(ROWS[r])!==-1;
+      svg.appendChild(el("rect",{
+        x:X0+c*CW, y:Y0+r*RH, width:HW, height:HH, rx:"1",
+        fill:on?"var(--hole)":"none",
+        stroke:on?"none":"var(--unpunched)","stroke-width":"0.7"}));
+    }
+  }
+
+  /* 行号（左缘） */
+  ROWS.forEach(function(rn,r){
+    var t=el("text",{x:X0-6,y:Y0+r*RH+HH-1.5,"text-anchor":"end",
+      "font-family":"IBM Plex Mono, monospace","font-size":"7",fill:"var(--ink-3)"});
+    t.textContent=rn;
+    svg.appendChild(t);
+  });
+
+  /* 右端：校验凹槽 —— 这张卡过了校验 */
+  svg.appendChild(el("path",{
+    d:"M"+(W-2)+",112 L"+(W-13)+",118 L"+(W-2)+",124 Z",
+    fill:"var(--notch)"}));
+  var vt=el("text",{x:W-18,y:104,"text-anchor":"end",
+    "font-family":"IBM Plex Mono, monospace","font-size":"8","letter-spacing":"1.2",
+    fill:"var(--notch)"});
+  vt.textContent="VERIFIED";
+  svg.appendChild(vt);
+})();
+</script>
+</body>
+</html>
